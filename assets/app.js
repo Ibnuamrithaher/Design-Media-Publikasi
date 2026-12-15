@@ -100,17 +100,10 @@ function buildChrome() {
 
 function initChecks() {
   const wk = document.body.dataset.week || 'x';
-  $$('.steps, .check').forEach((ul, g) => {
-    $$('li', ul).forEach((li, i) => {
-      const key = `chk:${wk}:${g}:${i}`;
-      const cb = el('<input type="checkbox" aria-label="selesai">');
-      cb.checked = store.get(key, false);
-      li.classList.toggle('done', cb.checked);
-      cb.onchange = () => { store.set(key, cb.checked); li.classList.toggle('done', cb.checked); };
-      const span = el('<span></span>');
-      while (li.firstChild) span.appendChild(li.firstChild);
-      li.append(cb, span);
-    });
+  $$('.steps li, .check li').forEach(li => {
+    const span = el('<span></span>');
+    while (li.firstChild) span.appendChild(li.firstChild);
+    li.append(span);
   });
   $$('textarea.note').forEach((t, i) => {
     const key = `note:${wk}:${t.dataset.key || i}`;
@@ -223,6 +216,55 @@ function buildIndex() {
   });
 }
 
+function initLightbox() {
+  const imgs = $$('.fig img');
+  if (!imgs.length) return;
+  const box = el(`<div class="lb" role="dialog" aria-modal="true" aria-label="Pratinjau gambar" hidden>
+    <div class="lb-bar"><span class="lb-n"></span><span class="lb-hint">KLIK GAMBAR: ZOOM · ← → GANTI · ESC TUTUP</span>
+      <button class="lb-x" aria-label="Tutup pratinjau">✕ TUTUP</button></div>
+    <button class="lb-p" aria-label="Gambar sebelumnya">‹</button>
+    <div class="lb-st"><img alt=""></div>
+    <button class="lb-nx" aria-label="Gambar berikutnya">›</button>
+    <div class="lb-cap"></div></div>`);
+  document.body.appendChild(box);
+  const big = $('.lb-st img', box), st = $('.lb-st', box);
+  let list = [], cur = 0, last = null;
+  const show = i => {
+    cur = (i + list.length) % list.length;
+    const im = list[cur], cap = im.closest('.fig').querySelector('figcaption');
+    big.src = im.currentSrc || im.src; big.alt = im.alt;
+    box.classList.remove('zoom'); st.scrollTo(0, 0);
+    $('.lb-cap', box).innerHTML = cap ? cap.innerHTML : '';
+    $('.lb-n', box).textContent = `${pad(cur + 1)} / ${pad(list.length)}`;
+  };
+  const open = im => {
+    const sec = im.closest('section') || document;
+    list = $$('.fig img', sec).filter(x => x.offsetParent);
+    if (!list.includes(im)) list = [im];
+    last = document.activeElement; box.hidden = false; document.body.classList.add('lb-on');
+    show(list.indexOf(im)); $('.lb-x', box).focus();
+  };
+  const close = () => { box.hidden = true; document.body.classList.remove('lb-on'); big.removeAttribute('src'); if (last) last.focus(); };
+  imgs.forEach(im => {
+    im.tabIndex = 0; im.setAttribute('role', 'button');
+    im.setAttribute('aria-label', 'Perbesar: ' + (im.alt || 'gambar'));
+    im.closest('.fig').classList.add('zoomable');
+    im.onclick = () => open(im);
+    im.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(im); } };
+  });
+  $('.lb-x', box).onclick = close;
+  $('.lb-p', box).onclick = () => show(cur - 1);
+  $('.lb-nx', box).onclick = () => show(cur + 1);
+  big.onclick = () => box.classList.toggle('zoom');
+  box.onclick = e => { if (e.target === box || e.target === st) close(); };
+  document.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   loadFonts();
   buildChrome();
@@ -230,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTasks();
   initQuiz();
   initWidgets();
+  initLightbox();
   buildIndex();
   progress();
 });

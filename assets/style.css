@@ -117,8 +117,6 @@ label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--d
 .steps li,.check li{display:flex;gap:12px;padding:9px 12px;margin:0;border-bottom:1px solid var(--line);align-items:flex-start;counter-increment:s}
 .steps li:last-child,.check li:last-child{border-bottom:0}
 .steps li::before{content:counter(s,decimal-leading-zero);color:var(--red);font-weight:700;min-width:22px}
-.steps li.done,.check li.done{color:var(--dim);text-decoration:line-through}
-.steps li input,.check li input{margin-top:4px;flex:none}
 
 /* task */
 .task{border:1px solid var(--fg);border-left:6px solid var(--red);padding:16px 18px;margin:22px 0;background:var(--bg2)}
@@ -168,6 +166,34 @@ footer{padding:22px 0;font-size:11px;text-transform:uppercase;letter-spacing:.1e
 /* figures & agenda */
 .fig{margin:16px 0;border:1px solid var(--line);background:var(--bg2)}
 .fig svg{display:block;width:100%;height:auto;background:var(--bg3)}
+.fig img{display:block;width:100%;height:auto;max-height:640px;object-fit:contain;background:var(--bg3)}
+.fig figcaption .cr{display:block;margin-top:4px;font-size:11px}
+/* pratinjau gambar (lightbox) */
+.fig.zoomable{position:relative}
+.fig.zoomable img{cursor:zoom-in;transition:filter .15s}
+.fig.zoomable img:hover{filter:brightness(1.06)}
+.fig.zoomable img:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.fig.zoomable::after{content:"⤢ PERBESAR";position:absolute;top:8px;right:8px;background:var(--bg);color:var(--fg);border:1px solid var(--red);font-size:11px;letter-spacing:.08em;padding:3px 8px;pointer-events:none;opacity:.85}
+.fig.zoomable:hover::after{background:var(--red);opacity:1}
+body.lb-on{overflow:hidden}
+.lb{position:fixed;inset:0;z-index:200;background:#050505;display:grid;grid-template:auto 1fr auto/48px 1fr 48px}
+.lb[hidden]{display:none}
+.lb-bar{grid-column:1/-1;grid-row:1;background:var(--bg);display:flex;align-items:center;gap:16px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.08em}
+.lb-n{color:var(--red);font-weight:700}
+.lb-hint{color:var(--dim);flex:1}
+.lb button{background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;cursor:pointer}
+.lb button:hover,.lb button:focus-visible{border-color:var(--red);color:var(--red);outline:0}
+.lb-x{padding:5px 12px;font-size:12px}
+.lb-p,.lb-nx{align-self:center;height:72px;font-size:32px!important;line-height:1}
+.lb-p{grid-column:1;grid-row:2;margin-left:6px}.lb-nx{grid-column:3;grid-row:2;margin-right:6px}
+.lb-st{grid-column:2;grid-row:2;overflow:auto;display:flex;padding:12px;min-height:0}
+.lb-st img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;border:1px solid var(--line);background:var(--bg3)}
+.lb.zoom .lb-st img{max-width:none;max-height:none;cursor:zoom-out}
+.lb-cap{grid-column:1/-1;grid-row:3;background:var(--bg);padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);max-height:22vh;overflow:auto}
+.lb-cap b{color:var(--fg)}
+@media (max-width:640px){.lb{grid-template-columns:0 1fr 0}.lb-p,.lb-nx{position:fixed;top:50%;z-index:1;opacity:.85}.lb-p{left:0}.lb-nx{right:0}.lb-hint{display:none}}
+.steps li>span{flex:1;min-width:0}
+.steps .fig{margin:10px 0 4px}
 .fig figcaption{padding:8px 12px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
 .fig figcaption b{color:var(--fg)}
 .fig[style*="color:#111"] figcaption{color:#444;border-top-color:#bbb}
